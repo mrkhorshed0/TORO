@@ -16,7 +16,7 @@ function renderPolicyParagraph(text, index) {
 function PrivacyPolicy() {
   const { content } = useSiteContent()
   const policy = content.privacyPolicy
-  const studioEmail = content.contact?.email || 'toro@gmail.com'
+  const studioEmail = content.contact?.email || 'torostudio.official@gmail.com'
   const studioLocation = content.contact?.location || 'Rangpur, Bangladesh'
 
   return (

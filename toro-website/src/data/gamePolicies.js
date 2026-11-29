@@ -13,7 +13,7 @@ export const gamePolicies = {
     gameTitle: 'Toro Mobile Game',
     platforms: 'Google Play Store · Amazon Appstore',
     lastUpdated: 'November 2026',
-    contactEmail: 'toro@gmail.com',
+    contactEmail: 'torostudio.official@gmail.com',
     studioLocation: 'Rangpur, Bangladesh',
     usesAdMob: true,
     usesUnityAds: false,

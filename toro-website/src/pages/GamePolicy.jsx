@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { doc, getDoc } from 'firebase/firestore'
 import {
   db,
@@ -8,10 +8,18 @@ import {
   OperationType,
 } from '../lib/firebase'
 import { gamePolicies } from '../data/gamePolicies'
-import { isValidPolicySlug } from '../utils/validators'
+import {
+  getCandidateDocIdsForPathname,
+  isValidPolicySlug,
+} from '../utils/validators'
+import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
+import NotFound from './NotFound'
+import toroLogo from '../assets/images/toro-logo.png'
 
-function GamePolicy() {
+function GamePolicy({ allowNotFound = false }) {
   const { slug } = useParams()
+  const { pathname } = useLocation()
   const [policy, setPolicy] = useState(null)
   const [loading, setLoading] = useState(true)
 
@@ -19,7 +27,17 @@ function GamePolicy() {
     let active = true
 
     async function loadPolicy() {
-      if (!isValidPolicySlug(slug)) {
+      const candidates = []
+      if (slug && isValidPolicySlug(slug)) {
+        candidates.push(slug)
+      }
+      for (const candidate of getCandidateDocIdsForPathname(pathname)) {
+        if (!candidates.includes(candidate)) {
+          candidates.push(candidate)
+        }
+      }
+
+      if (candidates.length === 0) {
         if (active) {
           setPolicy(null)
           setLoading(false)
@@ -27,32 +45,47 @@ function GamePolicy() {
         return
       }
 
+      const findStarter = () => {
+        for (const id of candidates) {
+          if (gamePolicies[id]) return gamePolicies[id]
+        }
+        return null
+      }
+
       if (!isFirebaseConfigured || !db) {
         if (active) {
-          setPolicy(gamePolicies[slug] || null)
+          setPolicy(findStarter())
           setLoading(false)
         }
         return
       }
 
       setLoading(true)
-      const path = `gamePolicies/${slug}`
       try {
-        const snap = await getDoc(doc(db, 'gamePolicies', slug))
-        if (!active) return
-        if (snap.exists()) {
-          setPolicy(snap.data())
-        } else if (gamePolicies[slug]) {
-          setPolicy(gamePolicies[slug])
-        } else {
-          setPolicy(null)
+        let found = null
+        for (const docId of candidates) {
+          const snap = await getDoc(doc(db, 'gamePolicies', docId))
+          if (!active) return
+          if (snap.exists()) {
+            found = snap.data()
+            break
+          }
+        }
+
+        if (!found) {
+          found = findStarter()
+        }
+
+        if (active) {
+          setPolicy(found)
         }
       } catch (err) {
-        if (gamePolicies[slug]) {
-          if (active) setPolicy(gamePolicies[slug])
+        const starter = findStarter()
+        if (starter) {
+          if (active) setPolicy(starter)
         } else {
           try {
-            handleFirestoreError(err, OperationType.GET, path)
+            handleFirestoreError(err, OperationType.GET, `gamePolicies/${candidates[0]}`)
           } catch {
             if (active) setPolicy(null)
           }
@@ -66,13 +99,20 @@ function GamePolicy() {
     return () => {
       active = false
     }
-  }, [slug])
+  }, [slug, pathname])
+
+  const docType = policy?.docType === 'terms' ? 'terms' : 'privacy'
+  const docLabel = docType === 'terms' ? 'Terms of Service' : 'Privacy Policy'
 
   useEffect(() => {
+    if (allowNotFound && !loading && !policy) {
+      return undefined
+    }
+
     const previousTitle = document.title
     document.title = policy
-      ? `${policy.gameTitle} — Privacy Policy | Toro`
-      : 'Privacy Policy | Toro'
+      ? `${policy.gameTitle} — ${docLabel} | Toro`
+      : 'Legal Document | Toro'
 
     let robotsMeta = document.querySelector('meta[name="robots"]')
     const createdMeta = !robotsMeta
@@ -94,15 +134,18 @@ function GamePolicy() {
         robotsMeta.removeAttribute('content')
       }
     }
-  }, [policy])
+  }, [policy, loading, allowNotFound, docLabel])
 
   if (loading) {
     return (
       <div className="policy-shell">
         <header className="policy-topbar">
           <div className="container container-narrow policy-topbar-inner">
-            <span className="policy-brand">Toro</span>
-            <span className="policy-doc-label">Game Privacy Policy</span>
+            <span className="policy-brand-lockup">
+              <img src={toroLogo} alt="Toro Studio logo" className="policy-logo" />
+              <span className="policy-brand">Toro</span>
+            </span>
+            <span className="policy-doc-label">Loading Document</span>
           </div>
         </header>
         <main className="policy-main">
@@ -120,12 +163,27 @@ function GamePolicy() {
   }
 
   if (!policy) {
+    if (allowNotFound) {
+      return (
+        <div className="app">
+          <Navbar />
+          <main className="main">
+            <NotFound />
+          </main>
+          <Footer />
+        </div>
+      )
+    }
+
     return (
       <div className="policy-shell">
         <header className="policy-topbar">
           <div className="container container-narrow policy-topbar-inner">
-            <span className="policy-brand">Toro</span>
-            <span className="policy-doc-label">Game Privacy Policy</span>
+            <span className="policy-brand-lockup">
+              <img src={toroLogo} alt="Toro Studio logo" className="policy-logo" />
+              <span className="policy-brand">Toro</span>
+            </span>
+            <span className="policy-doc-label">Legal Document</span>
           </div>
         </header>
 
@@ -133,15 +191,15 @@ function GamePolicy() {
           <div className="container container-narrow">
             <div className="prose-block">
               <h1 className="page-title" style={{ fontSize: '1.75rem' }}>
-                Policy document unavailable
+                Document unavailable
               </h1>
               <p>
-                Please open the Privacy Policy link directly from inside the
+                Please open the Privacy Policy or Terms link directly from inside the
                 game or its official store listing.
               </p>
               <p>
                 For assistance, contact{' '}
-                <a href="mailto:toro@gmail.com">toro@gmail.com</a>.
+                <a href="mailto:torostudio.official@gmail.com">torostudio.official@gmail.com</a>.
               </p>
             </div>
           </div>
@@ -150,11 +208,175 @@ function GamePolicy() {
     )
   }
 
+  if (policy.contentMode === 'html' && policy.htmlContent) {
+    return (
+      <div className="policy-html-shell">
+        <iframe
+          className="policy-html-frame"
+          title={`${policy.gameTitle} — ${docLabel}`}
+          sandbox="allow-scripts"
+          srcDoc={policy.htmlContent}
+        />
+      </div>
+    )
+  }
+
+  if (policy.contentMode === 'text' && policy.plainText) {
+    const paragraphs = policy.plainText
+      .replace(/\r\n/g, '\n')
+      .split(/\n{2,}/)
+      .map((block) => block.trim())
+      .filter(Boolean)
+
+    return (
+      <div className="policy-shell">
+        <header className="policy-topbar">
+          <div className="container container-narrow policy-topbar-inner">
+            <span className="policy-brand-lockup">
+              <img src={toroLogo} alt="Toro Studio logo" className="policy-logo" />
+              <span className="policy-brand">Toro</span>
+            </span>
+            <span className="policy-doc-label">
+              {docLabel} · {policy.platforms}
+            </span>
+          </div>
+        </header>
+
+        <main className="policy-main">
+          <div className="container container-narrow">
+            <div className="prose-block">
+              <p className="kicker-text">Last updated: {policy.lastUpdated}</p>
+              <h1 className="page-title" style={{ marginBottom: '18px' }}>
+                {docLabel} for {policy.gameTitle}
+              </h1>
+
+              {paragraphs.map((block, idx) => (
+                <p key={idx} className="policy-plain-paragraph">
+                  {block}
+                </p>
+              ))}
+
+              <div className="policy-contact-box">
+                <p>
+                  <strong>Developer:</strong> Toro
+                  <br />
+                  <strong>Email:</strong>{' '}
+                  <a href={`mailto:${policy.contactEmail}`}>{policy.contactEmail}</a>
+                  <br />
+                  <strong>Location:</strong> {policy.studioLocation}
+                </p>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <footer className="policy-footer">
+          <div className="container container-narrow">
+            <span>
+              © {new Date().getFullYear()} Toro · {policy.gameTitle} {docLabel}
+            </span>
+          </div>
+        </footer>
+      </div>
+    )
+  }
+
+  if (docType === 'terms') {
+    return (
+      <div className="policy-shell">
+        <header className="policy-topbar">
+          <div className="container container-narrow policy-topbar-inner">
+            <span className="policy-brand-lockup">
+              <img src={toroLogo} alt="Toro Studio logo" className="policy-logo" />
+              <span className="policy-brand">Toro</span>
+            </span>
+            <span className="policy-doc-label">
+              Terms of Service · {policy.platforms}
+            </span>
+          </div>
+        </header>
+
+        <main className="policy-main">
+          <div className="container container-narrow">
+            <div className="prose-block">
+              <p className="kicker-text">Last updated: {policy.lastUpdated}</p>
+              <h1 className="page-title" style={{ marginBottom: '16px' }}>
+                Terms of Service for {policy.gameTitle}
+              </h1>
+              <p>{policy.summary}</p>
+
+              <h2>1. Acceptance &amp; License</h2>
+              <p>
+                By downloading or playing <strong>{policy.gameTitle}</strong>, you agree to use
+                the game solely for personal, non-commercial entertainment. You may not
+                reverse engineer, decompile, redistribute, or exploit any game assets or mechanics.
+              </p>
+
+              <h2>2. Store Platforms &amp; Updates</h2>
+              <p>
+                Distributed for <strong>{policy.platforms}</strong>. Usage is also governed by
+                the respective app marketplace&apos;s terms. Toro may release gameplay, security,
+                or compatibility updates at any time.
+              </p>
+
+              {(policy.usesAdMob || policy.usesUnityAds) && (
+                <>
+                  <h2>3. In-Game Advertising</h2>
+                  <p>
+                    <strong>{policy.gameTitle}</strong> may display third-party advertisements
+                    (including {policy.usesAdMob ? 'Google AdMob' : 'ad network partners'}) to
+                    keep gameplay accessible. Toro is not responsible for external websites or
+                    content shown within third-party ads.
+                  </p>
+                </>
+              )}
+
+              <h2>4. Intellectual Property</h2>
+              <p>
+                All code, artwork, audio, logos, and trademarks in{' '}
+                <strong>{policy.gameTitle}</strong> remain the exclusive property of Toro or
+                its licensors.
+              </p>
+
+              <h2>5. Limitation of Liability</h2>
+              <p>
+                The game is provided &quot;as is&quot; without warranties of any kind. To the
+                fullest extent permitted by law, Toro is not liable for indirect or
+                consequential damages arising from gameplay or temporary service interruptions.
+              </p>
+
+              <h2>6. Contact the Developer</h2>
+              <p>
+                Developer: Toro
+                <br />
+                Email:{' '}
+                <a href={`mailto:${policy.contactEmail}`}>{policy.contactEmail}</a>
+                <br />
+                Location: {policy.studioLocation}
+              </p>
+            </div>
+          </div>
+        </main>
+
+        <footer className="policy-footer">
+          <div className="container container-narrow">
+            <span>
+              © {new Date().getFullYear()} Toro · {policy.gameTitle} Terms of Service
+            </span>
+          </div>
+        </footer>
+      </div>
+    )
+  }
+
   return (
     <div className="policy-shell">
       <header className="policy-topbar">
         <div className="container container-narrow policy-topbar-inner">
-          <span className="policy-brand">Toro</span>
+          <span className="policy-brand-lockup">
+            <img src={toroLogo} alt="Toro Studio logo" className="policy-logo" />
+            <span className="policy-brand">Toro</span>
+          </span>
           <span className="policy-doc-label">
             Game Privacy Policy · {policy.platforms}
           </span>

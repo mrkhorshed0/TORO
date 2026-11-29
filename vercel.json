@@ -2,6 +2,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "toro-website/dist",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/app-ads.txt", "destination": "/api/app-ads" },
+    { "source": "/ads.txt", "destination": "/api/app-ads" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

@@ -16,7 +16,7 @@ function renderTermParagraph(text, index) {
 function Terms() {
   const { content } = useSiteContent()
   const terms = content.terms
-  const studioEmail = content.contact?.email || 'toro@gmail.com'
+  const studioEmail = content.contact?.email || 'torostudio.official@gmail.com'
   const studioLocation = content.contact?.location || 'Rangpur, Bangladesh'
 
   return (

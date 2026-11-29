@@ -9,17 +9,20 @@ import {
 import { doc, getDoc } from 'firebase/firestore'
 import { auth, db, isFirebaseConfigured } from '../lib/firebase'
 import AdminPoliciesTab from './admin/AdminPoliciesTab'
+import AdminAppAdsTab from './admin/AdminAppAdsTab'
 import AdminContentTab from './admin/AdminContentTab'
 import AdminInboxTab from './admin/AdminInboxTab'
+import toroLogo from '../assets/images/toro-logo.png'
 
 const BOOTSTRAPPED_ADMIN_EMAILS = [
   'mdkhorshedalom573@gmail.com',
   'supportgemcartbd@gmail.com',
-  'toro@gmail.com',
+  'torostudio.official@gmail.com',
 ]
 
 const ADMIN_TABS = [
-  { id: 'policies', label: 'Game Policies' },
+  { id: 'policies', label: 'Policies & Terms' },
+  { id: 'appads', label: 'AdMob app-ads.txt' },
   { id: 'content', label: 'Site Content' },
   { id: 'legal', label: 'Legal Pages' },
   { id: 'inbox', label: 'Contact Inbox' },
@@ -222,6 +225,9 @@ function Admin() {
     return (
       <div className="admin-auth-shell">
         <div className="admin-auth-card">
+          <div className="admin-auth-brand">
+            <img src={toroLogo} alt="Toro Studio logo" className="admin-auth-logo" />
+          </div>
           <p className="kicker-text">Toro Studio</p>
           <h1>Admin Sign In</h1>
           <p className="admin-auth-sub">
@@ -353,7 +359,10 @@ function Admin() {
       )}
       <aside className={`admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="admin-sidebar-brand">
-          <span className="brand-wordmark">Toro</span>
+          <div className="brand-lockup">
+            <img src={toroLogo} alt="Toro Studio logo" className="brand-logo" />
+            <span className="brand-wordmark">Toro</span>
+          </div>
           <span className="admin-role-text">Studio Console</span>
         </div>
 
@@ -424,6 +433,7 @@ function Admin() {
 
         <main className="admin-main">
           {activeTab === 'policies' && <AdminPoliciesTab />}
+          {activeTab === 'appads' && <AdminAppAdsTab />}
           {activeTab === 'content' && <AdminContentTab mode="site" />}
           {activeTab === 'legal' && <AdminContentTab mode="legal" />}
           {activeTab === 'inbox' && <AdminInboxTab />}

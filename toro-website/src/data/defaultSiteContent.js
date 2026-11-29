@@ -5,7 +5,7 @@ export const defaultSiteContent = {
     title: 'Thoughtful mobile games built for everyday play',
     lead: 'Toro is an independent game studio based in Rangpur, Bangladesh. We design, engineer, and publish lightweight mobile games for players worldwide on Google Play Store and Amazon Appstore.',
     ctaLabel: 'Contact the Studio',
-    email: 'toro@gmail.com',
+    email: 'torostudio.official@gmail.com',
     location: 'Rangpur, Bangladesh',
     platforms: 'Google Play & Amazon Appstore',
     bodyParagraphs: [
@@ -44,7 +44,7 @@ export const defaultSiteContent = {
     kicker: 'Get in Touch',
     title: 'Contact Toro',
     lead: 'Have player feedback, a support question, or a business inquiry? Send us a message and our studio will respond promptly.',
-    email: 'toro@gmail.com',
+    email: 'torostudio.official@gmail.com',
     location: 'Rangpur, Bangladesh',
     platforms: 'Google Play Store · Amazon Appstore',
   },
@@ -82,5 +82,11 @@ export const defaultSiteContent = {
       '7. Updates to Terms: We may revise these Terms at any time. Continued use of our games after changes are posted constitutes acceptance of the updated Terms.',
       '8. Governing Law: These Terms are governed by the laws of Bangladesh.',
     ],
+  },
+  appAds: {
+    sectionId: 'appAds',
+    title: 'Google AdMob app-ads.txt',
+    lead: 'Authorized Digital Sellers verification record served dynamically at /app-ads.txt and /ads.txt.',
+    content: 'google.com, pub-2184741900702782, DIRECT, f08c47fec0942fa0',
   },
 }

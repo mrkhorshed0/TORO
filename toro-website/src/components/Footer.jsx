@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import { useSiteContent } from '../context/SiteContentContext'
+import toroLogo from '../assets/images/toro-logo.png'
 
 function Footer() {
   const { content } = useSiteContent()
-  const studioEmail = content.contact?.email || 'toro@gmail.com'
+  const studioEmail = content.contact?.email || 'torostudio.official@gmail.com'
   const studioLocation = content.contact?.location || 'Rangpur, Bangladesh'
 
   return (
@@ -11,7 +12,14 @@ function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <div className="footer-brand">Toro</div>
+            <div className="footer-brand-row">
+              <img
+                src={toroLogo}
+                alt="Toro Studio logo"
+                className="footer-logo"
+              />
+              <div className="footer-brand">Toro</div>
+            </div>
             <p className="footer-desc">
               Independent game studio in {studioLocation} developing mobile
               games for Google Play Store and Amazon Appstore.

@@ -8,9 +8,36 @@
         "slug": {
           "type": "string",
           "minLength": 2,
-          "maxLength": 64,
-          "pattern": "^[a-z0-9\\-]+$",
-          "description": "URL-safe slug for the unlisted policy route"
+          "maxLength": 120,
+          "pattern": "^[a-z0-9_\\-]+$",
+          "description": "Deterministic Firestore document key for the unlisted policy or terms route"
+        },
+        "customPath": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9\\-/]+$",
+          "description": "Custom public URL path relative to domain root (e.g. p/toro-game-1 or games/sky/privacy)"
+        },
+        "docType": {
+          "type": "string",
+          "enum": ["privacy", "terms"],
+          "description": "Document type: Privacy Policy or Terms of Service"
+        },
+        "contentMode": {
+          "type": "string",
+          "enum": ["structured", "text", "html"],
+          "description": "Rendering mode: structured game policy, freeform text, or single-file HTML/CSS/JS"
+        },
+        "plainText": {
+          "type": "string",
+          "maxLength": 50000,
+          "description": "Plain text policy or terms content"
+        },
+        "htmlContent": {
+          "type": "string",
+          "maxLength": 400000,
+          "description": "Single-file HTML/CSS/JS document rendered inside a sandboxed frame"
         },
         "gameTitle": {
           "type": "string",
@@ -90,7 +117,7 @@
       "properties": {
         "sectionId": {
           "type": "string",
-          "enum": ["home", "about", "publishing", "contact", "privacyPolicy", "terms"]
+          "enum": ["home", "about", "publishing", "contact", "privacyPolicy", "terms", "appAds"]
         },
         "kicker": {
           "type": "string",
@@ -129,6 +156,11 @@
         "lastUpdated": {
           "type": "string",
           "maxLength": 60
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 20000,
+          "description": "Raw plain-text payload for app-ads.txt / ads.txt"
         },
         "updatedAt": {
           "type": "string",

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import toroLogo from '../assets/images/toro-logo.png'
 
 const navItems = [
   { to: '/', label: 'Home', end: true },
@@ -16,10 +17,15 @@ function Navbar() {
       <div className="container navbar-inner">
         <Link
           to="/"
-          className="brand-wordmark"
+          className="brand-lockup"
           onClick={() => setOpen(false)}
         >
-          Toro
+          <img
+            src={toroLogo}
+            alt="Toro Studio logo"
+            className="brand-logo"
+          />
+          <span className="brand-wordmark">Toro</span>
         </Link>
 
         <nav className="nav-links" aria-label="Main navigation">

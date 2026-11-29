@@ -15,7 +15,7 @@ const TOPICS = [
 function Contact() {
   const { content } = useSiteContent()
   const contactInfo = content.contact
-  const studioEmail = contactInfo.email || 'toro@gmail.com'
+  const studioEmail = contactInfo.email || 'torostudio.official@gmail.com'
 
   const [form, setForm] = useState({
     name: '',

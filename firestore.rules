@@ -12,7 +12,7 @@ service cloud.firestore {
     }
 
     function isValidSlug(slug) {
-      return slug is string && slug.size() >= 2 && slug.size() <= 64 && slug.matches('^[a-z0-9\\-]+$');
+      return slug is string && slug.size() >= 2 && slug.size() <= 120 && slug.matches('^[a-z0-9_\\-]+$');
     }
 
     function incoming() {
@@ -35,7 +35,7 @@ service cloud.firestore {
           request.auth.token.email in [
             'mdkhorshedalom573@gmail.com',
             'supportgemcartbd@gmail.com',
-            'toro@gmail.com'
+            'torostudio.official@gmail.com'
           ]
         )
       );
@@ -50,7 +50,8 @@ service cloud.firestore {
       data.keys().hasOnly([
         'slug', 'gameTitle', 'platforms', 'summary', 'dataCollected',
         'usesAdMob', 'usesUnityAds', 'usesAnalytics', 'directedAtChildrenUnder13',
-        'contactEmail', 'studioLocation', 'lastUpdated', 'updatedAt'
+        'contactEmail', 'studioLocation', 'lastUpdated', 'updatedAt',
+        'docType', 'contentMode', 'customPath', 'plainText', 'htmlContent'
       ]) &&
       data.slug == slug &&
       isValidSlug(data.slug) &&
@@ -66,6 +67,11 @@ service cloud.firestore {
       data.contactEmail is string && data.contactEmail.size() >= 3 && data.contactEmail.size() <= 120 &&
       data.studioLocation is string && data.studioLocation.size() >= 1 && data.studioLocation.size() <= 120 &&
       data.lastUpdated is string && data.lastUpdated.size() >= 1 && data.lastUpdated.size() <= 60 &&
+      (!('docType' in data) || (data.docType in ['privacy', 'terms'])) &&
+      (!('contentMode' in data) || (data.contentMode in ['structured', 'text', 'html'])) &&
+      (!('customPath' in data) || (data.customPath is string && data.customPath.size() >= 2 && data.customPath.size() <= 120 && data.customPath.matches('^[a-z0-9\\-/]+$'))) &&
+      (!('plainText' in data) || (data.plainText is string && data.plainText.size() <= 50000)) &&
+      (!('htmlContent' in data) || (data.htmlContent is string && data.htmlContent.size() <= 400000)) &&
       data.updatedAt == request.time;
     }
 
@@ -73,10 +79,10 @@ service cloud.firestore {
       return data.keys().hasAll(['sectionId', 'title', 'lead', 'updatedAt']) &&
       data.keys().hasOnly([
         'sectionId', 'kicker', 'title', 'lead', 'bodyParagraphs',
-        'email', 'location', 'platforms', 'ctaLabel', 'lastUpdated', 'updatedAt'
+        'email', 'location', 'platforms', 'ctaLabel', 'lastUpdated', 'content', 'updatedAt'
       ]) &&
       data.sectionId == sectionId &&
-      data.sectionId in ['home', 'about', 'publishing', 'contact', 'privacyPolicy', 'terms'] &&
+      data.sectionId in ['home', 'about', 'publishing', 'contact', 'privacyPolicy', 'terms', 'appAds'] &&
       data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
       data.lead is string && data.lead.size() >= 1 && data.lead.size() <= 800 &&
       (!('kicker' in data) || (data.kicker is string && data.kicker.size() <= 120)) &&
@@ -90,6 +96,7 @@ service cloud.firestore {
       (!('platforms' in data) || (data.platforms is string && data.platforms.size() <= 160)) &&
       (!('ctaLabel' in data) || (data.ctaLabel is string && data.ctaLabel.size() <= 80)) &&
       (!('lastUpdated' in data) || (data.lastUpdated is string && data.lastUpdated.size() <= 60)) &&
+      (!('content' in data) || (data.content is string && data.content.size() <= 20000)) &&
       data.updatedAt == request.time;
     }
 
