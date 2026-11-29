@@ -1,4 +1,5 @@
 import { useSiteContent } from '../context/SiteContentContext'
+import { usePageSeo } from '../utils/seo'
 
 function renderPolicyParagraph(text, index) {
   const match = text.match(/^(\d+\.\s+[^:]+):\s*(.*)$/)
@@ -14,6 +15,13 @@ function renderPolicyParagraph(text, index) {
 }
 
 function PrivacyPolicy() {
+  usePageSeo({
+    title: 'Studio Privacy Policy — Toro Mobile Games',
+    description:
+      'Read the official Studio Privacy Policy for Toro mobile games on Google Play Store and Amazon Appstore, including Google AdMob data practices.',
+    path: '/privacy-policy',
+  })
+
   const { content } = useSiteContent()
   const policy = content.privacyPolicy
   const studioEmail = content.contact?.email || 'torostudio.official@gmail.com'

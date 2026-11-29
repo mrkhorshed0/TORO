@@ -1,6 +1,14 @@
 import { Link } from 'react-router-dom'
+import { usePageSeo } from '../utils/seo'
 
 function NotFound() {
+  usePageSeo({
+    title: 'Page Not Found | Toro Studio',
+    description: 'The requested page on Toro Studio could not be found.',
+    path: '/',
+    noIndex: true,
+  })
+
   return (
     <section className="prose-section">
       <div className="container container-narrow">

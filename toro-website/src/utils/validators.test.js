@@ -31,7 +31,7 @@ test('isValidPolicySlug validates unlisted game privacy policy slugs', () => {
 test('normalizeCustomPath and validateCustomPath support flexible custom paths while protecting reserved studio routes', () => {
   assert.equal(normalizeCustomPath('/Sky Hopper/Privacy/'), 'sky-hopper/privacy')
   assert.equal(
-    normalizeCustomPath('https://torostudio.vercel.app/games/runner/terms?ref=1'),
+    normalizeCustomPath('https://torostudio.online/games/runner/terms?ref=1'),
     'games/runner/terms'
   )
 

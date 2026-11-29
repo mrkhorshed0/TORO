@@ -1,4 +1,5 @@
 import { useSiteContent } from '../context/SiteContentContext'
+import { usePageSeo } from '../utils/seo'
 
 function renderTermParagraph(text, index) {
   const match = text.match(/^(\d+\.\s+[^:]+):\s*(.*)$/)
@@ -14,6 +15,13 @@ function renderTermParagraph(text, index) {
 }
 
 function Terms() {
+  usePageSeo({
+    title: 'Terms & Conditions — Toro Mobile Game Studio',
+    description:
+      'Review the Terms and Conditions governing your use of Toro mobile games, Android releases, Amazon Appstore titles, and studio services.',
+    path: '/terms',
+  })
+
   const { content } = useSiteContent()
   const terms = content.terms
   const studioEmail = content.contact?.email || 'torostudio.official@gmail.com'

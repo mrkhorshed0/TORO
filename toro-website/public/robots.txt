@@ -2,3 +2,5 @@ User-agent: *
 Disallow: /p/
 Disallow: /policy/
 Disallow: /khorshed/
+
+Sitemap: https://torostudio.online/sitemap.xml

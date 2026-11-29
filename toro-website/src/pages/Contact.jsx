@@ -4,6 +4,7 @@ import { db, handleFirestoreError, isFirebaseConfigured, OperationType } from '.
 import { useSiteContent } from '../context/SiteContentContext'
 import { copyTextToClipboard } from '../utils/clipboard'
 import { normalizeContactForm } from '../utils/validators'
+import { usePageSeo } from '../utils/seo'
 
 const TOPICS = [
   'Player Support',
@@ -13,6 +14,13 @@ const TOPICS = [
 ]
 
 function Contact() {
+  usePageSeo({
+    title: 'Contact Toro Studio — Player & Store Support',
+    description:
+      'Contact Toro Studio in Rangpur, Bangladesh for mobile game player support, feedback, privacy inquiries, or publishing partnership questions.',
+    path: '/contact',
+  })
+
   const { content } = useSiteContent()
   const contactInfo = content.contact
   const studioEmail = contactInfo.email || 'torostudio.official@gmail.com'

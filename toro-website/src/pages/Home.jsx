@@ -1,9 +1,17 @@
 import { Link } from 'react-router-dom'
-import heroStudioImg from '../assets/images/hero_indie_studio_1794964322593.jpg'
-import studioCraftImg from '../assets/images/studio_craft_tiles_1794964321539.jpg'
+import heroStudioImg from '../assets/images/toro_mobile_studio_hero_1795932761469.jpg'
+import studioCraftImg from '../assets/images/toro_game_genres_showcase_1795932762713.jpg'
 import { useSiteContent } from '../context/SiteContentContext'
+import { usePageSeo } from '../utils/seo'
 
 function Home() {
+  usePageSeo({
+    title: 'Toro — Indie Mobile Game Studio in Bangladesh',
+    description:
+      'Toro is an independent game studio in Bangladesh crafting lightweight Android and FireOS games for Google Play and Amazon Appstore. Explore our studio.',
+    path: '/',
+  })
+
   const { content } = useSiteContent()
   const home = content.home
 
@@ -52,7 +60,9 @@ function Home() {
             <div className="hero-media">
               <img
                 src={heroStudioImg}
-                alt="Bright sunlit indie game studio desk with tablet wireframes and design sketches"
+                alt="Toro indie mobile game studio desk with Android phone, tablet level editor, and level design notebook in bright daylight"
+                fetchpriority="high"
+                decoding="async"
                 referrerPolicy="no-referrer"
               />
             </div>
@@ -152,7 +162,9 @@ function Home() {
               <div className="bento-media-visual">
                 <img
                   src={studioCraftImg}
-                  alt="Minimalist ceramic geometric game blocks and joystick tokens in bright daylight"
+                  alt="Three Android smartphones showcasing Toro puzzle, arcade runner, and strategy board game genres in bright daylight"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                 />
               </div>

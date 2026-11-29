@@ -26,7 +26,7 @@ function AdminAppAdsTab() {
   }, [currentRecord])
 
   const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://torostudio.vercel.app'
+    typeof window !== 'undefined' ? window.location.origin : 'https://torostudio.online'
 
   const handleUploadTxt = async (e) => {
     const file = e.target.files?.[0]

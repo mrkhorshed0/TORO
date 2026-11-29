@@ -1,7 +1,15 @@
 import { Link } from 'react-router-dom'
 import { useSiteContent } from '../context/SiteContentContext'
+import { usePageSeo } from '../utils/seo'
 
 function Publishing() {
+  usePageSeo({
+    title: 'Publishing Standards — Toro Indie Game Studio',
+    description:
+      "Discover Toro's mobile game engineering standards, fast 60fps performance practices, and store compliance for Google Play and Amazon Appstore.",
+    path: '/publishing',
+  })
+
   const { content } = useSiteContent()
   const publishing = content.publishing
   const paragraphs = publishing.bodyParagraphs || []

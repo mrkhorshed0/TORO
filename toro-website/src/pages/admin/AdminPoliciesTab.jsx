@@ -402,7 +402,7 @@ function AdminPoliciesTab() {
 
   const previewPath = normalizeCustomPath(form.customPath) || 'your-custom-url'
   const originHost =
-    typeof window !== 'undefined' ? window.location.origin : 'https://torostudio.vercel.app'
+    typeof window !== 'undefined' ? window.location.origin : 'https://torostudio.online'
 
   return (
     <div className="admin-section">

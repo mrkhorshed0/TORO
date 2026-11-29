@@ -1,7 +1,15 @@
 import { Link } from 'react-router-dom'
 import { useSiteContent } from '../context/SiteContentContext'
+import { usePageSeo } from '../utils/seo'
 
 function About() {
+  usePageSeo({
+    title: 'About Toro — Independent Mobile Game Studio',
+    description:
+      'Learn how Toro builds accessible, responsive mobile games from Rangpur, Bangladesh for global players on Google Play Store and Amazon Appstore.',
+    path: '/about',
+  })
+
   const { content } = useSiteContent()
   const about = content.about
 
