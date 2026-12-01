@@ -22,7 +22,7 @@ const BOOTSTRAPPED_ADMIN_EMAILS = [
 
 const ADMIN_TABS = [
   { id: 'policies', label: 'Policies & Terms' },
-  { id: 'appads', label: 'AdMob app-ads.txt' },
+  { id: 'appads', label: 'Search, Bots & AdMob' },
   { id: 'content', label: 'Site Content' },
   { id: 'legal', label: 'Legal Pages' },
   { id: 'inbox', label: 'Contact Inbox' },

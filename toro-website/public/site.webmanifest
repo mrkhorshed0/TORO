@@ -1,0 +1,16 @@
+{
+  "name": "Toro — Indie Game Studio",
+  "short_name": "Toro",
+  "description": "Independent mobile game studio in Rangpur, Bangladesh developing games for Google Play Store and Amazon Appstore.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFBF9",
+  "theme_color": "#1E8A7D",
+  "icons": [
+    {
+      "src": "/toro-logo.png",
+      "sizes": "500x500",
+      "type": "image/png"
+    }
+  ]
+}

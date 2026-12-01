@@ -1,4 +1,45 @@
+# Robots & Verification Crawler Policy for Toro Studio (https://torostudio.online)
+
+User-agent: Googlebot
+Allow: /
+Disallow: /p/
+Disallow: /policy/
+Disallow: /khorshed/
+
+User-agent: Google-InspectionTool
+Allow: /
+Disallow: /p/
+Disallow: /policy/
+Disallow: /khorshed/
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Applebot
+Allow: /
+Disallow: /p/
+Disallow: /policy/
+Disallow: /khorshed/
+
+User-agent: bingbot
+Allow: /
+Disallow: /p/
+Disallow: /policy/
+Disallow: /khorshed/
+
 User-agent: *
+Allow: /
+Allow: /app-ads.txt
+Allow: /ads.txt
+Allow: /sitemap.xml
+Allow: /.well-known/
+Allow: /site.webmanifest
 Disallow: /p/
 Disallow: /policy/
 Disallow: /khorshed/

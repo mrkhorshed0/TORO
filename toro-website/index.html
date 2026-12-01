@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/toro-logo.png" />
     <link rel="apple-touch-icon" href="/toro-logo.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FAFBF9" />
     <title>Toro — Indie Mobile Game Studio in Bangladesh</title>
@@ -42,14 +43,23 @@
           {
             "@type": "Organization",
             "name": "Toro",
+            "alternateName": "Toro Studio",
             "url": "https://torostudio.online/",
             "logo": "https://torostudio.online/toro-logo.png",
             "email": "torostudio.official@gmail.com",
+            "publishingPrinciples": "https://torostudio.online/privacy-policy",
+            "termsOfService": "https://torostudio.online/terms",
             "description": "Independent mobile game studio in Rangpur, Bangladesh publishing Android and FireOS games on Google Play Store and Amazon Appstore.",
             "address": {
               "@type": "PostalAddress",
               "addressLocality": "Rangpur",
               "addressCountry": "BD"
+            },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "email": "torostudio.official@gmail.com",
+              "contactType": "customer support",
+              "availableLanguage": ["English", "Bengali"]
             }
           },
           {
@@ -70,6 +80,30 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:48px auto;padding:0 20px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#223B40;background:#FAFBF9;">
+        <h1>Toro — Indie Mobile Game Studio</h1>
+        <p>
+          Toro is an independent mobile game studio based in Rangpur, Bangladesh, building lightweight
+          Android and FireOS games published on Google Play Store and Amazon Appstore.
+        </p>
+        <p>
+          Official Website: <a href="https://torostudio.online/">https://torostudio.online/</a><br />
+          Official Support &amp; Verification Email: <a href="mailto:torostudio.official@gmail.com">torostudio.official@gmail.com</a>
+        </p>
+        <nav aria-label="Studio links">
+          <ul>
+            <li><a href="/about">About Toro Studio</a></li>
+            <li><a href="/publishing">Google Play &amp; Amazon Appstore Publishing</a></li>
+            <li><a href="/contact">Contact Studio</a></li>
+            <li><a href="/privacy-policy">Privacy Policy</a></li>
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/app-ads.txt">Authorized Digital Sellers (app-ads.txt)</a></li>
+            <li><a href="/sitemap.xml">XML Sitemap</a></li>
+          </ul>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

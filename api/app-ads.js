@@ -47,8 +47,17 @@ async function fetchLiveAppAdsContent() {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS')
+  res.setHeader('X-Robots-Tag', 'all')
+
+  if (req.method === 'OPTIONS') {
+    res.status(204).end()
+    return
+  }
+
   if (req.method && req.method !== 'GET' && req.method !== 'HEAD') {
-    res.setHeader('Allow', 'GET, HEAD')
+    res.setHeader('Allow', 'GET, HEAD, OPTIONS')
     res.status(405).send('Method Not Allowed')
     return
   }

@@ -8,8 +8,12 @@ import {
   normalizeAppAdsContent,
   normalizeContactForm,
   normalizeCustomPath,
+  normalizeGscHtmlFile,
+  normalizeGscMetaToken,
+  parseGscVerification,
   pathToDocId,
   sanitizeSlug,
+  serializeGscVerification,
   validateCustomPath,
 } from './validators.js'
 
@@ -115,3 +119,33 @@ test('normalizeContactForm enforces required fields and sanitizes topic', () => 
     message: 'Great game!',
   })
 })
+
+test('Google Search Console token and HTML file helpers parse snippets cleanly', () => {
+  assert.equal(
+    normalizeGscMetaToken('<meta name="google-site-verification" content="AbCdEfGh1234567890_xyz" />'),
+    'AbCdEfGh1234567890_xyz'
+  )
+  assert.equal(normalizeGscMetaToken('AbCdEfGh1234567890_xyz'), 'AbCdEfGh1234567890_xyz')
+  assert.equal(normalizeGscMetaToken('<script>alert(1)</script>'), '')
+
+  assert.equal(
+    normalizeGscHtmlFile('google-site-verification: google1a2b3c4d5e6f7890.html'),
+    'google1a2b3c4d5e6f7890.html'
+  )
+  assert.equal(
+    normalizeGscHtmlFile('https://torostudio.online/google1a2b3c4d5e6f7890.html'),
+    'google1a2b3c4d5e6f7890.html'
+  )
+  assert.equal(normalizeGscHtmlFile('evil.html'), '')
+
+  const serialized = serializeGscVerification({
+    metaToken: 'AbCdEfGh1234567890_xyz',
+    htmlFile: 'google1a2b3c4d5e6f7890.html',
+  })
+  assert.equal(serialized, 'AbCdEfGh1234567890_xyz|google1a2b3c4d5e6f7890.html')
+  assert.deepEqual(parseGscVerification(serialized), {
+    metaToken: 'AbCdEfGh1234567890_xyz',
+    htmlFile: 'google1a2b3c4d5e6f7890.html',
+  })
+})
+

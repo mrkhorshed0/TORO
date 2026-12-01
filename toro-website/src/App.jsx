@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
-import { SiteContentProvider } from './context/SiteContentContext'
+import { SiteContentProvider, useSiteContent } from './context/SiteContentContext'
+import { parseGscVerification } from './utils/validators'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -20,6 +21,30 @@ function ScrollToTop() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+
+  return null
+}
+
+function GoogleVerificationMeta() {
+  const { content } = useSiteContent()
+  const { metaToken } = parseGscVerification(content.appAds?.ctaLabel || '')
+
+  useEffect(() => {
+    const existing = document.querySelector('meta[name="google-site-verification"]')
+    if (!metaToken) {
+      if (existing?.parentNode) {
+        existing.parentNode.removeChild(existing)
+      }
+      return
+    }
+
+    const meta = existing || document.createElement('meta')
+    meta.setAttribute('name', 'google-site-verification')
+    meta.setAttribute('content', metaToken)
+    if (!existing) {
+      document.head.appendChild(meta)
+    }
+  }, [metaToken])
 
   return null
 }
@@ -58,6 +83,7 @@ function App() {
   return (
     <ErrorBoundary>
       <SiteContentProvider>
+        <GoogleVerificationMeta />
         <ScrollToTop />
         <Suspense fallback={<RouteFallback />}>
           <Routes>

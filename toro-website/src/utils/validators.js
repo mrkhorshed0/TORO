@@ -183,3 +183,57 @@ export function normalizeContactForm({ name, email, topic, message }, allowedTop
     },
   }
 }
+
+const GSC_HTML_FILE_REGEX = /^google[a-zA-Z0-9_-]{4,64}\.html$/
+const GSC_META_TOKEN_REGEX = /^[a-zA-Z0-9_-]{8,64}$/
+
+export function normalizeGscMetaToken(raw) {
+  if (typeof raw !== 'string') return ''
+  const trimmed = raw.trim()
+  if (!trimmed) return ''
+  const contentMatch = trimmed.match(/content\s*=\s*["']([^"']+)["']/i)
+  const candidate = (contentMatch ? contentMatch[1] : trimmed)
+    .replace(/^google-site-verification\s*[:=]\s*/i, '')
+    .trim()
+  if (!GSC_META_TOKEN_REGEX.test(candidate)) return ''
+  return candidate
+}
+
+export function normalizeGscHtmlFile(raw) {
+  if (typeof raw !== 'string') return ''
+  const trimmed = raw.trim()
+  if (!trimmed) return ''
+  const fileMatch = trimmed.match(/(google[a-zA-Z0-9_-]{4,64}\.html)/)
+  if (!fileMatch) return ''
+  return GSC_HTML_FILE_REGEX.test(fileMatch[1]) ? fileMatch[1] : ''
+}
+
+export function parseGscVerification(raw) {
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return { metaToken: '', htmlFile: '' }
+  }
+  const parts = raw
+    .split('|')
+    .map((p) => p.trim())
+    .filter(Boolean)
+
+  let metaToken = ''
+  let htmlFile = ''
+
+  for (const part of parts) {
+    if (GSC_HTML_FILE_REGEX.test(part)) {
+      if (!htmlFile) htmlFile = part
+    } else if (GSC_META_TOKEN_REGEX.test(part)) {
+      if (!metaToken) metaToken = part
+    }
+  }
+  return { metaToken, htmlFile }
+}
+
+export function serializeGscVerification({ metaToken = '', htmlFile = '' }) {
+  const parts = []
+  if (metaToken) parts.push(metaToken)
+  if (htmlFile) parts.push(htmlFile)
+  return parts.join('|')
+}
+

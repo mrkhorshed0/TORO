@@ -1,8 +1,11 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import appAdsHandler from './api/app-ads.js'
+import verifyHandler from './api/verify.js'
 
-function serveAppAdsMiddleware(mode) {
+const GOOGLE_VERIFY_PATH_REGEX = /^\/google[a-zA-Z0-9_-]{4,64}\.html$/
+
+function serveVerificationMiddleware(mode) {
   const env = loadEnv(mode, process.cwd(), '')
   if (env.VITE_FIREBASE_PROJECT_ID && !process.env.VITE_FIREBASE_PROJECT_ID) {
     process.env.VITE_FIREBASE_PROJECT_ID = env.VITE_FIREBASE_PROJECT_ID
@@ -10,13 +13,20 @@ function serveAppAdsMiddleware(mode) {
   if (env.VITE_FIREBASE_DATABASE_ID && !process.env.VITE_FIREBASE_DATABASE_ID) {
     process.env.VITE_FIREBASE_DATABASE_ID = env.VITE_FIREBASE_DATABASE_ID
   }
+  if (env.GOOGLE_SITE_VERIFICATION && !process.env.GOOGLE_SITE_VERIFICATION) {
+    process.env.GOOGLE_SITE_VERIFICATION = env.GOOGLE_SITE_VERIFICATION
+  }
 
   return async (req, res, next) => {
     const reqPath = (req.url || '').split('?')[0]
-    if (reqPath !== '/app-ads.txt' && reqPath !== '/ads.txt') {
+    const isAppAds = reqPath === '/app-ads.txt' || reqPath === '/ads.txt'
+    const isGoogleVerify = GOOGLE_VERIFY_PATH_REGEX.test(reqPath)
+
+    if (!isAppAds && !isGoogleVerify) {
       next()
       return
     }
+
     const compatRes = {
       status(code) {
         res.statusCode = code
@@ -32,18 +42,23 @@ function serveAppAdsMiddleware(mode) {
         res.end(body)
       },
     }
-    await appAdsHandler(req, compatRes)
+
+    if (isAppAds) {
+      await appAdsHandler(req, compatRes)
+      return
+    }
+    await verifyHandler(req, compatRes)
   }
 }
 
 function appAdsPlugin(mode) {
   return {
-    name: 'toro-app-ads-txt',
+    name: 'toro-verification-endpoints',
     configureServer(server) {
-      server.middlewares.use(serveAppAdsMiddleware(mode))
+      server.middlewares.use(serveVerificationMiddleware(mode))
     },
     configurePreviewServer(server) {
-      server.middlewares.use(serveAppAdsMiddleware(mode))
+      server.middlewares.use(serveVerificationMiddleware(mode))
     },
   }
 }
