@@ -1,6 +1,8 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "toro-website/dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/assets/(.*)",
@@ -130,6 +132,12 @@
     { "source": "/app-ads.txt", "destination": "/api/app-ads" },
     { "source": "/ads.txt", "destination": "/api/app-ads" },
     { "source": "/:file(google[a-zA-Z0-9_-]+\\.html)", "destination": "/api/verify?file=:file" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/khorshed/admin", "destination": "/index.html" },
+    { "source": "/p/:slug(.*)", "destination": "/api/policy?path=/p/:slug" },
+    { "source": "/policy/:slug(.*)", "destination": "/api/policy?path=/policy/:slug" },
+    {
+      "source": "/:path((?!api/|assets/|\\.well-known/|robots\\.txt$|sitemap\\.xml$|site\\.webmanifest$|app-ads\\.txt$|ads\\.txt$|toro-logo\\.png$|favicon\\.svg$|google[a-zA-Z0-9_-]+\\.html$|about$|publishing$|contact$|privacy-policy$|terms$|khorshed/admin$|.*\\.html$).+)",
+      "destination": "/api/policy?path=/:path"
+    }
   ]
 }

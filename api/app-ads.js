@@ -12,7 +12,7 @@ async function fetchLiveAppAdsContent() {
     '(default)'
 
   if (!projectId) {
-    return DEFAULT_APP_ADS_TEXT
+    return { text: DEFAULT_APP_ADS_TEXT, envConfigured: false }
   }
 
   const endpoint = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
@@ -30,17 +30,17 @@ async function fetchLiveAppAdsContent() {
     })
 
     if (!response.ok) {
-      return DEFAULT_APP_ADS_TEXT
+      return { text: DEFAULT_APP_ADS_TEXT, envConfigured: true }
     }
 
     const payload = await response.json()
     const content = payload?.fields?.content?.stringValue
     if (typeof content === 'string' && content.trim().length > 0) {
-      return content.replace(/\r\n/g, '\n').trim()
+      return { text: content.replace(/\r\n/g, '\n').trim(), envConfigured: true }
     }
-    return DEFAULT_APP_ADS_TEXT
+    return { text: DEFAULT_APP_ADS_TEXT, envConfigured: true }
   } catch {
-    return DEFAULT_APP_ADS_TEXT
+    return { text: DEFAULT_APP_ADS_TEXT, envConfigured: true }
   } finally {
     clearTimeout(timer)
   }
@@ -62,9 +62,10 @@ export default async function handler(req, res) {
     return
   }
 
-  const rawText = await fetchLiveAppAdsContent()
+  const { text: rawText, envConfigured } = await fetchLiveAppAdsContent()
   const body = rawText.endsWith('\n') ? rawText : `${rawText}\n`
 
+  res.setHeader('X-Toro-Firebase', envConfigured ? 'configured' : 'missing')
   res.setHeader('Content-Type', 'text/plain; charset=utf-8')
   res.setHeader(
     'Cache-Control',

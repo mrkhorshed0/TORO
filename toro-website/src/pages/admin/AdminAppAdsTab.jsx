@@ -13,13 +13,15 @@ import {
 } from '../../utils/validators'
 
 const BASE_BOT_ENDPOINTS = [
-  { label: 'Google Search Robots Rules', path: '/robots.txt' },
-  { label: 'Google Search XML Sitemap', path: '/sitemap.xml' },
-  { label: 'AdMob App Crawler', path: '/app-ads.txt' },
-  { label: 'Authorized Web Sellers', path: '/ads.txt' },
-  { label: 'Studio Contact Verification (RFC 9116)', path: '/.well-known/security.txt' },
-  { label: 'Google Play App Links Verification', path: '/.well-known/assetlinks.json' },
-  { label: 'Web App Identity Manifest', path: '/site.webmanifest' },
+  { label: 'Google Search Robots Rules', path: '/robots.txt', expect: 'text' },
+  { label: 'Google Search XML Sitemap', path: '/sitemap.xml', expect: 'xml' },
+  { label: 'Google Play Privacy Policy Page', path: '/privacy-policy', expect: 'html' },
+  { label: 'Per-Game Play Console Policy URL', path: '/p/toro-game-1', expect: 'policy' },
+  { label: 'AdMob App Crawler', path: '/app-ads.txt', expect: 'text' },
+  { label: 'Authorized Web Sellers', path: '/ads.txt', expect: 'text' },
+  { label: 'Studio Contact Verification (RFC 9116)', path: '/.well-known/security.txt', expect: 'text' },
+  { label: 'Google Play App Links Verification', path: '/.well-known/assetlinks.json', expect: 'json' },
+  { label: 'Web App Identity Manifest', path: '/site.webmanifest', expect: 'json' },
 ]
 
 function AdminAppAdsTab() {
@@ -39,6 +41,7 @@ function AdminAppAdsTab() {
   const [verifyResult, setVerifyResult] = useState(null)
   const [checkingBots, setCheckingBots] = useState(false)
   const [botResults, setBotResults] = useState([])
+  const [serverEnvStatus, setServerEnvStatus] = useState('')
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [copiedPath, setCopiedPath] = useState('')
@@ -253,11 +256,13 @@ function AdminAppAdsTab() {
 
   const handleRunBotDiagnostics = async () => {
     setCheckingBots(true)
+    setServerEnvStatus('')
     const targets = [...BASE_BOT_ENDPOINTS]
     if (parsedCurrentGsc.htmlFile) {
       targets.push({
         label: 'Google Search Console Verification File',
         path: `/${parsedCurrentGsc.htmlFile}`,
+        expect: 'gsc',
       })
     }
 
@@ -266,12 +271,26 @@ function AdminAppAdsTab() {
         try {
           const response = await fetch(item.path, { cache: 'no-store' })
           const contentType = response.headers.get('content-type') || 'unknown'
-          const ok = response.ok
+          const firebaseHeader = response.headers.get('x-toro-firebase')
+          if (firebaseHeader) {
+            setServerEnvStatus(firebaseHeader)
+          }
+          const bodyText = await response.text()
+          let validFormat = response.ok
+          if (item.expect === 'xml') {
+            validFormat = response.ok && bodyText.includes('<urlset')
+          } else if (item.expect === 'text') {
+            validFormat = response.ok && !/<!doctype html/i.test(bodyText)
+          } else if (item.expect === 'policy') {
+            validFormat = response.ok && /Privacy Policy|Terms of Service/i.test(bodyText)
+          } else if (item.expect === 'gsc') {
+            validFormat = response.ok && bodyText.includes('google-site-verification:')
+          }
           return {
             ...item,
             status: response.status,
             contentType,
-            ok,
+            ok: validFormat,
           }
         } catch {
           return {
@@ -440,6 +459,12 @@ function AdminAppAdsTab() {
             </div>
           ))}
         </div>
+
+        {serverEnvStatus === 'missing' && (
+          <div className="form-error" role="alert" style={{ marginTop: '16px' }}>
+            Vercel Serverless Functions could not read <code>VITE_FIREBASE_PROJECT_ID</code>. Add your <code>VITE_FIREBASE_*</code> variables to Vercel Project Settings (Production) and redeploy so dynamic policies, <code>google*.html</code>, and <code>app-ads.txt</code> sync live for non-JS crawlers.
+          </div>
+        )}
 
         {botResults.length > 0 && (
           <div className="admin-table-wrap" style={{ marginTop: '16px' }}>

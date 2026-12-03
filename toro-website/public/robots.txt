@@ -2,46 +2,55 @@
 
 User-agent: Googlebot
 Allow: /
-Disallow: /p/
-Disallow: /policy/
+Allow: /p/
+Allow: /policy/
 Disallow: /khorshed/
+Disallow: /api/
 
 User-agent: Google-InspectionTool
 Allow: /
-Disallow: /p/
-Disallow: /policy/
+Allow: /p/
+Allow: /policy/
 Disallow: /khorshed/
+Disallow: /api/
 
 User-agent: Googlebot-Image
 Allow: /
 
 User-agent: AdsBot-Google
 Allow: /
+Allow: /p/
+Allow: /policy/
 
 User-agent: Mediapartners-Google
 Allow: /
+Allow: /p/
+Allow: /policy/
 
 User-agent: Applebot
 Allow: /
-Disallow: /p/
-Disallow: /policy/
+Allow: /p/
+Allow: /policy/
 Disallow: /khorshed/
+Disallow: /api/
 
 User-agent: bingbot
 Allow: /
-Disallow: /p/
-Disallow: /policy/
+Allow: /p/
+Allow: /policy/
 Disallow: /khorshed/
+Disallow: /api/
 
 User-agent: *
 Allow: /
+Allow: /p/
+Allow: /policy/
 Allow: /app-ads.txt
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /.well-known/
 Allow: /site.webmanifest
-Disallow: /p/
-Disallow: /policy/
 Disallow: /khorshed/
+Disallow: /api/
 
 Sitemap: https://torostudio.online/sitemap.xml
